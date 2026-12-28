@@ -1,0 +1,64 @@
+// The stranger regions: a forest of giant mushrooms, crystal caves you can sail through, a drowned neon city,
+// a village on stilts, and the place where the sea runs out into space.
+import * as THREE from 'three';
+import {M,tube,col,lerpC,noise,rng,mushroom,crystal,fern,strand,hangLamp,lampBody,rope,PAL} from './flora.js';
+import {islet} from './rock.js';
+const {sin,cos,PI,min,max,abs,hypot,floor,sqrt}=Math,TAU=PI*2,mix=(a,b,t)=>a+(b-a)*t,dim=(c,k)=>c.map(v=>v*k),clamp=(v,a,b)=>min(b,max(a,v)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const TEAL=col(0x2ff5e6),PINK=col(0xff4fae),VIO=col(0x9a5cff),GOLD=col(0xffb03a),LIME=col(0xa8ff5a),BLUE=col(0x3a8cff),CREAM=col(0xf4e8d0),PAPER=col(0xffa63c),DARK=col(0x3a2519),WOOD=col(0x8a5a34);
+export const LANDS=[
+  {name:'The Mushroom Wood',w:{shroom:7,lily:1,reef:1},lan:5,air:{c:[0x5a2ad0,0xe06ad8,0xb070e0,0x2a8ab0,0xff8ae0],s:.42,glow:1.25,lan:1,bloom:1.1}},
+  {name:'The Crystal Hollow',w:{cave:3,geode:5},lan:5,air:{c:[0x1a4ac8,0x6ad8ff,0x68b8f0,0x18b0d8,0xb09aff],s:.46,glow:1.3,lan:1,bloom:1.1}},
+  {name:'The Drowned City',w:{tower:9,string:1},lan:5,air:{c:[0x2a1090,0xff4ab0,0x9a48d8,0x1890d8,0xff5ac0],s:.50,glow:1.45,lan:1,bloom:1.15,vib:.05}},
+  {name:'Lantern Village',w:{village:6,string:3,lily:1},lan:13,air:{c:[0x5a3aa0,0xffa05a,0xf0985a,0x2a8a98,0xffb060],s:.34,glow:1,lan:1.35,bloom:1.05}},
+  {name:'Where the Sea Meets Space',w:{planet:8,geode:1},lan:7,space:1,air:{c:[0x2a0a90,0x6a3af0,0x4a2ab8,0x2a30d0,0xb07aff],s:.92,glow:1.3,lan:1.05,bloom:1.05,space:1}}];
+
+export function addLands(add){
+  // ---- mushrooms as tall as buildings
+  const shroomTree=(B,L,x,z,y,H,R,A,G,r)=>{const lx=(r()-.5)*H*.22,lz=(r()-.5)*H*.22,P=Array.from({length:15},(_,i)=>{const t=i/14;return[x+lx*t*t+sin(t*4+H)*.5,y-1+(H+1)*t,z+lz*t*t]}),e=P.at(-1),far=B.far;
+    B.tag=3;tube(B,P,R*.2,t=>R*(.105+.16*(1-t)**3+.05*ss(.85,1,t)),t=>lerpC(CREAM,A,.18+.25*t),t=>[.10+.16*(sin(t*40+H)>.7?1:0),0,0],20);
+    const cap=[];for(let i=0;i<=16;i++){const t=i/16*PI*.5;cap.push(new THREE.Vector2(max(.001,sin(t)*R*(1+.04*sin(t*9))),cos(t)*R*.52))}cap.push(new THREE.Vector2(R*.985,-R*.07),new THREE.Vector2(R*.90,-R*.06));const g=new THREE.LatheGeometry(cap,48),spots=Array.from({length:22},()=>{const a=r()*TAU,q=sqrt(r())*.92;return[cos(a)*q*R,sin(a)*q*R,(.06+r()*.09)*R]});
+    const tilt=M(e[0],e[1],e[2],(r()-.5)*.24,0,(r()-.5)*.24);B.geo(g,tilt,p=>{const X=p[0]-e[0],Z=p[2]-e[2],d=hypot(X,Z)/R;let s=0;for(const q of spots)s=max(s,ss(q[2]*1.15,q[2]*.85,hypot(X-q[0],Z-q[1])));return[lerpC(lerpC(dim(A,.62),A,1-d*.6+.3*noise(X*.4,1,Z*.4)),lerpC(CREAM,G,.35),s),[.08+s*.62+ss(.93,1,d)*.5,0,0]]});
+    const n=56,o=new THREE.Vector3();for(let i=0;i<n;i++){const a=i/n*TAU,k=B.count,c=cos(a),s=sin(a);for(const [q,h] of[[.10,-.02],[.94,-.055],[.55,-.19]]){o.set(c*q*R,h*R,s*q*R).applyMatrix4(tilt);B.v(o.toArray(),[-s,0,c],lerpC(A,G,.75),[.62-.3*q,0,0])}B.i.push(k,k+1,k+2)}
+    for(let i=0;i<9;i++){const a=r()*TAU,q=R*(.80+r()*.14);strand(L,e[0]+cos(a)*q,e[1]-R*.04,e[2]+sin(a)*q,H*(.12+r()*.22),.26,G,.8,r,.5)}for(let i=0;i<4;i++){const a=r()*TAU,h=.25+r()*.5,p=P[floor(h*14)];mushroom(B,p[0]+cos(a)*R*.16,p[1],p[2]+sin(a)*R*.16,.5+r()*.6,G,A,r)}B.tag=0};
+  const SH=[[PINK,col(0xffd0a0)],[VIO,TEAL],[col(0xff6a3a),LIME],[col(0x2a8ae0),PINK]];
+  [[14,3,0],[17,4,1],[11,2,2],[15,3,3]].forEach(([R,n,k])=>add('shroom',[4,1,2,0][k],[3,5,4,1][k],(B,L,S)=>{const r=rng(k*51+7),{ht,edge}=islet(S,R,2.4,k*4+1.3);
+    for(let i=0;i<n;i++){const a=i/n*TAU+r(),d=i?R*.42:0,x=cos(a)*d,z=sin(a)*d,[A,G]=SH[(k+(i%2))%4],H=(i?13:27)+r()*15;shroomTree(B,L,x,z,max(.2,ht(x,z)),H,H*(.36+r()*.12),A,G,r)}
+    for(let i=0;i<14;i++){const a=r()*TAU,d=sqrt(r())*edge(a)*.68,x=cos(a)*d,z=sin(a)*d,y=ht(x,z);if(y>.2)i%3?mushroom(B,x,y,z,.6+r()*1.3,...SH[(k+i)%4],r):fern(B,x,y,z,1+r()*1.4,SH[k][1],r)}return{rad:R*.86,top:44}}));
+
+  // ---- crystals: great clusters, and caves you can sail right through
+  const big=(B,x,y,z,h,w,c,rx,rz,r)=>{const g=new THREE.CylinderGeometry(w*.92,w*.72,h,6,1).toNonIndexed(),t=new THREE.ConeGeometry(w*.92,w*1.9,6,1).toNonIndexed();t.translate(0,h/2+w*.95,0);const m=M(x,y,z,rx,r()*TAU,rz).multiply(M(0,h/2-1,0));B.tag=1;for(const q of[g,t]){q.computeVertexNormals();B.geo(q,m,(p,n)=>{const u=clamp((p[1]-y)/h,0,1);return[lerpC(dim(c,.45),lerpC(c,[1,1,1],.35),u*.8+.2*noise(n[0]*3,n[1]*3,n[2]*3)),[.10+u*.30,0,0]]})}B.tag=0};
+  const CR=[[TEAL,VIO],[PINK,BLUE],[col(0x6ad0ff),col(0xd0a0ff)]];
+  CR.forEach((C,k)=>add('geode',[4,1,0][k],[2,3,1][k],(B,L,S)=>{const r=rng(k*33+3),R=11+k*2,{ht}=islet(S,R,1.6,k*5+8);for(let i=0;i<13;i++){const a=i*2.4,d=i?R*(.08+.052*i):0,x=cos(a)*d,z=sin(a)*d,h=(i?21-i*1.1:32)*(.75+r()*.5),t=d/R*.75;big(B,x,max(-1,ht(x,z)-.5),z,h,(i?1.0:2.1)+r()*1.1,C[i%2],sin(a)*t,-cos(a)*t,r)}for(let i=0;i<16;i++){const a=r()*TAU,d=R*(.45+r()*.4),x=cos(a)*d,z=sin(a)*d;crystal(B,x,max(-.3,ht(x,z)),z,.8+r()*.9,C[i%2],r,5)}return{rad:R*.88,top:32}}));
+  CR.slice(0,2).forEach((C,k)=>add('cave',[1,4][k],[1,2][k],(B,L,S)=>{const r=rng(k*61+13),W=13.5,H=19,Z=34,bend=z=>4*sin(z*.045+k*2),sz=v=>mix(-Z,Z,v);
+    // one closed skin: up the outside, back down the inside, thinning to nothing at both mouths
+    S.skin(96,150,(u,v)=>{const z=sz(v),e=sqrt(max(0,sin(v*PI))),out=u<.56,t=out?u/.56:1-(u-.56)/.44,a=PI*(1.10*t-.05),ca=-cos(a),sa=sin(a),n=noise(ca*2+k,z*.07,sa*2),q=noise(ca*5,z*.2+k,sa*5),f=out?1+(.16+.62*e*(.7+.5*n)):1+.07*n;let x=ca*W*f*(1+(out?.12*q:.04*q)),y=sa*H*f*(1+(out?.14*q:.05*q))-(abs(ca)>.93?6*(abs(ca)-.93)/.07:0)-1.2;return[x+bend(z),y,z+(out?0:0)+q*1.6*(1-e),out?.95:.62]});
+    for(let i=0;i<46;i++){const v=.06+.88*r(),a=PI*(.06+.88*r()),z=sz(v),x=-cos(a)*W*.99+bend(z),y=sin(a)*H*.98-1.2,dx=cos(a),dy=-sin(a),h=(1.5+r()*3.6)*(abs(cos(a))<.8?1:.55),w=.28+r()*.5;big(B,x,y,z,h,w,C[i%2],(r()-.5)*.5,Math.atan2(-dx,dy)+(r()-.5)*.4,r)}
+    for(let i=0;i<13;i++){const s=i%2?1:-1,z=mix(-Z,Z,i/12);big(B,s*(W*1.75)+bend(z),-1,z,7+r()*11,.9+r(),C[i%2],(r()-.5)*.4,-s*(.1+r()*.45),r)}for(let i=0;i<6;i++)hangLamp(B,bend(sz(.14+i*.145))+(i%2?3:-3),H*.94-1.4,sz(.14+i*.145),2.5+i%3*1.4,.9);
+    const feet=[],roof=[];for(let i=0;i<9;i++){const z=mix(-Z+1,Z-1,i/8),w=i===0||i===8?3.6:6.2;for(const s of[-1,1])feet.push([s*(W+w-1.4)+bend(z),z,w,26]);roof.push([bend(z),z,11,13.5,30])}return{feet,roof,top:30}}));
+
+  // ---- a city that went under with its lights still on
+  const tower=(B,x,z,w,d,H,c,tilt,r,seed)=>{const m=M(x,-4,z,tilt[0],r()*.6,tilt[1]),V=(a,b,e)=>new THREE.Vector3(a,b,e).applyMatrix4(m).toArray(),wall=col([0x2a2c48,0x34263f,0x1f3448][seed%3]),steps=[[0,1,1],[.55,.78,.82],[.80,.52,.6]],nn=new THREE.Vector3();
+    steps.forEach(([y0,kx,kz],si)=>{if(si&&H<34)return;const y1=si===2||H<34?H:steps[si+1][0]*H,Y0=y0*H,X=w*kx/2,Z=d*kz/2;for(const [ax,s] of[[0,1],[0,-1],[1,1],[1,-1]]){const W=ax?Z*2:X*2,cols=max(2,Math.round(W/2.1)),rows=max(2,Math.round((y1-Y0)/2.6)),P=(u,v,o)=>ax?V(s*(X+o),v,(u-.5)*W*-s):V((u-.5)*W*s,v,s*(Z+o));nn.set(ax?s:0,0,ax?0:s).transformDirection(m);const N=nn.toArray(),q=(u0,u1,v0,v1,o,c,f)=>{const k=B.count;B.v(P(u0,v0,o),N,c,f);B.v(P(u1,v0,o),N,c,f);B.v(P(u1,v1,o),N,c,f);B.v(P(u0,v1,o),N,c,f);B.quad(k,k+1,k+2,k+3)};
+        for(let j=0;j<rows;j+=4)q(0,1,mix(Y0,y1,j/rows),mix(Y0,y1,min(1,(j+4)/rows)),0,dim(wall,.8+.35*noise(j,seed,s+ax)),[0,0,0]);
+        for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const h=r(),lit=h<.46,cc=lit?[PAPER,c,TEAL,CREAM][floor(h*50)%4]:[.012,.02,.05];q((i+.16)/cols,(i+.84)/cols,mix(Y0,y1,(j+.2)/rows),mix(Y0,y1,(j+.78)/rows),.05,cc,lit?[.30+h*.7,0,0]:[0,0,0])}}
+      const tb=new THREE.BoxGeometry(X*2+.5,.5,Z*2+.5);B.geo(tb,m.clone().multiply(M(0,y1,0)),dim(wall,1.3));for(const [a,b] of[[1,1],[1,-1],[-1,1],[-1,-1]])tube(B,[V(a*(X+.1),Y0,b*(Z+.1)),V(a*(X+.1),y1,b*(Z+.1))],.13,.13,si%2?TEAL:c,[1.35,0,0],6);const e=[[1,1],[1,-1],[-1,-1],[-1,1],[1,1]].map(([a,b])=>V(a*(X+.3),y1+.3,b*(Z+.3)));for(let i=0;i<4;i++)tube(B,[e[i],e[i+1]],.15,.15,c,[1.4,0,0],6)});
+    tube(B,[V(0,H,0),V(0,H+H*.16,0)],.3,.05,wall);B.geo(new THREE.SphereGeometry(.5,12,8),m.clone().multiply(M(0,H*1.16,0)),PINK,[1.6,0,0]);return V};
+  const sign=(B,V,x,y,z,k,c)=>{const S=[ // neon that needs no reading
+    [[[-1,0],[-.5,.9],[0,.35],[.5,.9],[1,0],[0,-1.1],[-1,0]]],[[[-1,.9],[1,.9],[0,-.2],[-1,.9]],[[0,-.2],[0,-1]],[[-.5,-1],[.5,-1]]],[Array.from({length:13},(_,i)=>[cos(i/12*TAU),sin(i/12*TAU)]),[[-.45,.25],[-.45,.4]],[[.45,.25],[.45,.4]],[[-.5,-.2],[0,-.55],[.5,-.2]]],[[[-1,-.4],[-.4,.5],[.5,.5],[1,0],[.5,-.5],[-.4,-.5],[-1,.4]]],[[[0,1.1],[-.5,0],[.15,0],[-.1,-1.1],[.6,.25],[0,.25],[.3,1.1]]]][k%5];for(const p of S)tube(B,p.map(([a,b])=>V(x+a*2.1,y+b*2.1,z)),.17,.17,c,[1.5,0,0],7)};
+  [[13,12,58],[17,13,40],[11,11,84],[15,15,30]].forEach(([w,d,H],k)=>add('tower',0,0,(B)=>{const r=rng(k*77+19),c=[PINK,TEAL,VIO,GOLD][k],t=[[.03,-.05],[.0,.09],[-.02,.02],[.10,.06]][k],V=tower(B,0,0,w,d,H,c,t,r,k);sign(B,V,0,H*.36,d/2+.7,k,lerpC(c,[1,1,1],.15));sign(B,V,0,H*.36,-d/2-.7,k+2,TEAL);const U=tower(B,w*.95,-d*.7,w*.62,d*.62,H*.42,TEAL,[t[1],-t[0]],r,k+1);
+    for(let i=0;i<4;i++){const a=V(-w/2,H*(.3+i*.1),d/2),b=U(w*.3,H*(.16+i*.06),0);rope(B,a,b,1.6,4,.36)}for(let i=0;i<10;i++){const a=r()*TAU,q=w*.78;crystal(B,cos(a)*q,-.2,sin(a)*q,.9+r(),i%2?c:TEAL,r,4)}return{feet:[[0,0,w*.74],[w*.95,-d*.7,w*.50]],top:H}}));
+
+  // ---- a village on stilts
+  const hut=(B,x,z,y,w,tiers,r,ry)=>{const m=M(x,y,z,0,ry,0),bx=new THREE.BoxGeometry(1,1,1),put=(a,b,c,sx,sy,sz,k,f)=>B.geo(bx,m.clone().multiply(M(a,b,c,0,0,0,sx,sy,sz)),k,f);put(0,-.15,0,w*1.7,.3,w*1.7,p=>[dim(WOOD,.65+.5*noise(p[0]*1.5,p[1],p[2]*1.5)),[0,0,0]]);for(const a of[-1,1])for(const b of[-1,1])put(a*w*.75,-y/2-2,b*w*.75,.28,y+4,.28,DARK);let h=0,s=w;
+    for(let k=0;k<tiers;k++){put(0,h+s*.36,0,s,s*.72,s,p=>[dim(WOOD,.8+.4*noise(p[0]*2,p[1]*.6,p[2]*2)),[0,0,0]]);for(const [a,b] of[[0,1],[0,-1],[1,0],[-1,0]]){for(const u of[-.26,.26])put(a*s*.505+(a?0:u*s),h+s*.38,b*s*.505+(b?0:u*s),a?.04:s*.34,s*.42,b?.04:s*.34,PAPER,[0,.72,0]);put(a*s*.52+(a?0:0),h+s*.38,b*s*.52,a?.06:.12,s*.46,b?.06:.12,DARK)}h+=s*.72;const R=s*1.02,roof=new THREE.LatheGeometry([[R*1.18,.16*s],[R*1.10,0],[R*.8,.12*s],[R*.42,.36*s],[.02,.66*s]].map(q=>new THREE.Vector2(...q)),4);roof.computeVertexNormals();B.geo(roof,m.clone().multiply(M(0,h,0,0,PI/4,0)),p=>[dim(col([0xb83a3a,0x2f6a88,0x6a3a90][(w*10|0)%3]),.7+.5*noise(p[0]*2,p[1]*2,p[2]*2)),[0,0,0]]);
+      for(const [a,b] of[[1,1],[1,-1],[-1,1],[-1,-1]]){const p=new THREE.Vector3(a*R*.80,h+.10*s,b*R*.80).applyMatrix4(m);hangLamp(B,p.x,p.y,p.z,.9+r()*.5,.34)}h+=s*.34;s*=.70}const p=new THREE.Vector3(0,h+s*.5,0).applyMatrix4(m);lampBody(B,p.x,p.y+.3,p.z,.5);return new THREE.Vector3(0,h,0).applyMatrix4(m).toArray()};
+  [0,1,2].forEach(k=>add('village',0,0,(B)=>{const r=rng(k*29+31),n=[5,6,4][k],at=[],feet=[];for(let i=0;i<n;i++){const a=i/n*TAU+r()*.4,d=i===0&&k!==1?0:10+r()*7,x=cos(a)*d,z=sin(a)*d,w=3.4+r()*2.2,T=i===0?3+k%2:1+(r()*2.4|0),y=1.9+r()*1.4;at.push([x,y,z,hut(B,x,z,y,w,T,r,r()*TAU),w]);feet.push([x,z,w*1.05,y+w*T])}
+    for(let i=1;i<n;i++){const p=at[i-1],q=at[i];rope(B,p[3],q[3],1.4,5,.42);const N=15;for(let j=0;j<=N;j++){const t=j/N,x=mix(p[0],q[0],t),z=mix(p[2],q[2],t),y=mix(p[1],q[1],t)-.9*sin(t*PI)*.6-.1;B.geo(new THREE.BoxGeometry(1.5,.10,.55),M(x,y,z,0,Math.atan2(q[0]-p[0],q[2]-p[2]),0),dim(WOOD,.7+r()*.4))}for(let j=1;j<4;j++)feet.push([mix(p[0],q[0],j/4),mix(p[2],q[2],j/4),1,3])}
+    for(let i=0;i<14;i++){const a=r()*TAU,d=8+r()*15;lampBody(B,cos(a)*d,.55,sin(a)*d,.5)}return{feet,top:14}}));
+
+  // ---- small worlds, hanging low enough to sail under
+  [[9,PINK,GOLD,1],[13,BLUE,TEAL,0],[7,col(0xffb06a),VIO,1],[11,VIO,PINK,1],[5,LIME,TEAL,0]].forEach(([R,A,C,ring],k)=>add('planet',0,0,(B,L)=>{const r=rng(k*13+77);B.geo(new THREE.SphereGeometry(R,72,48),null,p=>{const y=p[1]/R,n=noise(p[0]*.22+k*9,p[1]*.22,p[2]*.22),m=noise(p[0]*.7,p[1]*.7+k,p[2]*.7),b=k%2?ss(-.05,.18,n+.3*m):.5+.5*sin(y*(9+k*2)+n*4);return[lerpC(dim(A,.42),lerpC(A,C,b),.45+.55*b),[.10+.20*b+max(0,m-.45)*1.5,0,0]]});
+    if(ring){const q=B.count,N=96,K=5;for(let i=0;i<=N;i++)for(let j=0;j<=K;j++){const a=i/N*TAU,d=R*(1.38+.78*j/K),y=sin(a+k)*d*.32;B.v([cos(a)*d,y,sin(a)*d],[0,1,0],lerpC(A,C,(j%2)*.8+.1),[(j===0||j===K?.75:.16)+.25*(j%2),0,0])}for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=q+i*(K+1)+j;B.quad(a,a+1,a+K+2,a+K+1);B.quad(a,a+K+1,a+K+2,a+1)}}
+    for(let i=0;i<5;i++){const a=i*2.5,d=R*(1.7+i*.25),s=.5+r()*1.2;B.geo(new THREE.IcosahedronGeometry(s,2),M(cos(a)*d,(r()-.5)*R*1.6,sin(a)*d),p=>[dim(col(0x8a80a8),.7+.7*noise(p[0]*1.4,p[1]*1.4,p[2]*1.4)),[max(0,noise(p[0],p[1],p[2])-.2)*.8,0,0]])}
+    if(k===4)for(let i=0;i<7;i++){const a=r()*TAU,h=r()*1.2;B.tag=3;mushroom(B,cos(a)*cos(h)*R*.9,sin(h)*R*.98,sin(a)*cos(h)*R*.9,.5+r()*.5,PINK,TEAL,r);B.tag=0}return{R:R*(ring?1.0:1.1),low:-R,sky:1}}));
+}

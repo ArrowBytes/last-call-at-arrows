@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Call at Arrow's</title>
+<meta name="description" content="A glowing ocean, a small boat and nowhere to be. A chill 3D game that runs in your browser.">
+<meta name="theme-color" content="#0a1236">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Last Call at Arrow's">
+<meta property="og:description" content="A glowing ocean, a small boat and nowhere to be.">
+<meta property="og:image" content="share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/shaders.js"><link rel="modulepreload" href="js/world.js"><link rel="modulepreload" href="js/flight.js"><link rel="modulepreload" href="js/wonders.js"><link rel="modulepreload" href="js/life.js"><link rel="modulepreload" href="js/audio.js"><link rel="modulepreload" href="js/story.js"><link rel="modulepreload" href="js/bar.js"><link rel="modulepreload" href="js/boat.js"><link rel="modulepreload" href="js/sailor.js"><link rel="modulepreload" href="js/flora.js"><link rel="modulepreload" href="js/lands.js"><link rel="modulepreload" href="js/night.js"><link rel="modulepreload" href="js/rock.js"><link rel="modulepreload" href="js/pets.js"><link rel="modulepreload" href="js/ui.js"><link rel="modulepreload" href="js/chill.js"><link rel="modulepreload" href="js/post.js"><link rel="modulepreload" href="js/util.js"><link rel="modulepreload" href="js/bartender.js">
+</head>
+<body>
+<canvas id="view" aria-label="Your boat on the ocean"></canvas>
+<div id="load" aria-hidden="true"><i class="moon"></i><i class="st"></i><i class="st b"></i><u style="--x:14%;--d:0s"></u><u style="--x:31%;--d:-5s"></u><u style="--x:68%;--d:-9s"></u><u style="--x:86%;--d:-3s"></u><svg viewBox="0 0 200 120"><path d="M100 14v62" stroke="#5a3018" stroke-width="4"/><path d="M97 18c-30 8-42 30-40 48 16-4 32-6 40-4zM103 18c30 8 42 30 40 48-16-4-32-6-40-4z" fill="#ff7ac8"/><path d="M103 18c30 8 42 30 40 48-16-4-32-6-40-4z" fill="#38e0d0"/><path d="M28 74c22 8 122 8 146-4-6 26-26 38-72 38S38 100 28 74z" fill="#8a4a24"/><path d="M28 74c22 8 122 8 146-4l-3 9c-28 9-116 9-139 2z" fill="#ffb457"/><circle cx="164" cy="56" r="8" fill="#ffd894"/></svg><b></b><b class="b"></b></div>
+<div id="shade"></div><div id="wash"></div>
+<p id="place" role="status"></p>
+<p id="count"></p>
+<div id="stick"><i></i></div>
+
+<section id="title">
+  <h1>Last Call at Arrow’s</h1>
+  <p>Drift through floating islands and glowing trees. There is nothing to win and nowhere to be.</p>
+  <button id="start" disabled>Waking the ocean…</button>
+  <span id="tideBox"><i id="tide"></i></span>
+  <button id="start2" hidden></button>
+  <p id="how"><span class="keys">Arrow keys steer. Drag to look. Click anything.</span><span class="touch">Drag to steer. Tap anything.</span><br>Best with headphones.</p>
+  <p id="care">Bright, moving lights ahead. If those bother you, use <button id="gentle2" type="button" aria-pressed="false">Gentle mode</button><br>Don’t drive tonight. Drink some water.</p>
+</section>
+
+<section id="talk" aria-live="polite"><p id="line"></p><div id="picks"></div></section>
+<p id="hint"><span class="keys">The current knows the way. Nudge with A and D.</span><span class="touch">The current knows the way. Drag to nudge.</span></p>
+<div id="veil"></div>
+<button id="skip" type="button">Skip to the ocean</button>
+
+<div id="air"><button id="airFlip">Flip</button><button id="airWings">Wings</button></div>
+
+<nav id="bar" aria-label="Game controls">
+  <div>
+    <button id="release" title="Space">Lantern</button>
+    <button id="wings" title="E">Wings</button>
+    <button id="dive" title="V" aria-pressed="false">Dive</button>
+    <button id="hold" title="G" aria-pressed="false">Keep sailing</button>
+    <button id="drift" title="F" aria-pressed="false">Auto drift</button>
+    <button id="more" aria-expanded="false" aria-controls="rest">More</button>
+  </div>
+  <div id="rest">
+    <button data-sheet="look" title="L" aria-expanded="false" aria-controls="look">Look</button>
+    <button data-sheet="ship" title="C" aria-expanded="false" aria-controls="ship">Boat</button>
+    <button data-sheet="sound" title="M mutes" aria-expanded="false" aria-controls="sound">Sound</button>
+    <button data-sheet="chill" aria-expanded="false" aria-controls="chill">Chill</button>
+    <button id="tobar" title="B">Arrow’s</button>
+    <button data-sheet="panel" aria-expanded="false" aria-controls="panel">Settings</button>
+    <button id="hide" title="H">Hide</button>
+  </div>
+</nav>
+
+<section class="sheet" id="look" aria-label="Look" hidden>
+  <div id="modes" class="seg" role="group" aria-label="Time of day"><button data-mode="dawn">Dawn</button><button data-mode="day">Day</button><button data-mode="dusk">Dusk</button><button data-mode="night">Night</button></div>
+  <div class="chips" id="cTheme" role="group" aria-label="Look"></div>
+  <label class="wide"><span>Calm</span><input id="vTrip" type="range" min="0" max="1" step=".01" value="0" aria-label="Calm to cosmic"><span>Cosmic</span></label>
+  <div class="row"><button id="rain" title="R" aria-pressed="false">Rain</button><button id="vibe">Copy this look as a link</button></div>
+</section>
+
+<section class="sheet" id="ship" aria-label="Your boat" hidden>
+  <h3>Boat</h3><div class="chips" id="cShape"></div>
+  <div class="cols"><label>Paint <input id="boPaint" type="color"></label><label>Neon <input id="boNeon" type="color"></label><label>Canopy <input id="boCanopy" type="color"></label><label>Lanterns <input id="boLamp" type="color"></label></div>
+  <h3>Sail</h3><div class="chips" id="cSail"></div><label id="sailC">Colour <input id="boSail" type="color"></label>
+  <h3>Company</h3><div class="chips" id="cPet"></div>
+  <h3>Wake</h3><div class="chips" id="cWake"></div>
+  <h3>Horn</h3><div class="chips" id="cHorn"></div>
+  <div class="row"><button id="boMix">Surprise me</button><button id="me">Dress the sailor</button></div>
+</section>
+
+<section class="sheet" id="sound" aria-label="Sound" hidden>
+  <h3>Music</h3><div class="chips" id="cStyle"></div>
+  <label>Music <input id="vMusic" type="range" min="0" max="1" step=".01" value=".7"></label>
+  <label>Ocean <input id="vSea" type="range" min="0" max="1" step=".01" value=".6"></label>
+  <label>Chimes <input id="vFx" type="range" min="0" max="1" step=".01" value=".7"></label>
+  <h3>Your own music</h3>
+  <div id="spotAsk" class="row"><input id="spotUrl" type="text" inputmode="url" autocomplete="off" placeholder="Spotify link" aria-label="Spotify link"><button id="spotGo">Play</button></div>
+  <div id="spot" hidden></div>
+  <p class="note" id="spotNote">Paste a playlist, album or song link. Without a Spotify login you hear short previews.</p>
+  <button id="spotOff" hidden>Back to the game’s music</button>
+</section>
+
+<section class="sheet" id="chill" aria-label="Chill" hidden>
+  <div class="row big"><button id="zone" title="O">Zone out</button><button id="photo" title="P">Take a photo</button><button id="stars">Draw in the stars</button></div>
+  <h3>Send up a lantern</h3>
+  <textarea id="note" maxlength="140" placeholder="Something to let go of" aria-label="Words for the lantern"></textarea>
+  <div class="row"><button id="noteGo">Let it go</button></div>
+  <p class="note">Only you see it. It is never saved or sent.</p>
+  <h3>Sleep timer</h3><div class="chips" id="cSleep"></div>
+  <div id="mySkyBox" hidden><h3>Your stars</h3><div class="chips" id="mySky"></div></div>
+  <h3>Things you have met</h3>
+  <ul id="found"></ul><p class="note" id="foundNone">Nothing yet. They will find you.</p>
+</section>
+
+<section class="sheet" id="panel" aria-label="Settings" hidden>
+  <label>Graphics <select id="vQual"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+  <label>Speed <input id="vPace" type="range" min="0.4" max="1.6" step=".05" value="1"></label>
+  <label class="tick"><input id="names" type="checkbox" checked> Constellation lines and names</label>
+  <label class="tick"><input id="gentle" type="checkbox"> Gentle mode: slower, softer, no warping</label>
+  <button id="full" hidden>Full screen</button>
+  <p class="note"><span class="keys">Shift goes faster, Space flips, E opens wings, O zones out, P takes a photo.</span> Everything you choose stays on this device. No account, no tracking.</p>
+</section>
+<section class="tool" id="photoBar" aria-label="Photo" hidden><div class="chips" id="cFilm"></div><div class="row"><button id="photoDone">Back</button><button id="snap" class="go">Snap</button></div></section>
+<section class="tool" id="starBar" aria-label="Draw in the stars" hidden><div class="row"><input id="starName" type="text" maxlength="28" autocomplete="off" placeholder="Name your stars" aria-label="Name your stars"></div><div class="row"><button id="starCancel">Back</button><button id="starUndo">Undo</button><button id="starKeep" class="go">Keep</button></div></section>
+<section id="print" aria-label="Your photo" hidden><figure><img id="printImg" alt="Your photo"></figure><div class="row"><button id="printAgain">Another</button><button id="printShare" hidden>Share</button><a id="printSave" class="go" download="last-call-at-arrows.jpg">Save</a></div></section>
+<p id="words" hidden></p>
+<div id="night"><p id="nightNote" hidden>Good night. Tap to come back.</p></div>
+<section id="persona" aria-label="Your sailor" hidden>
+  <h2>Your sailor</h2>
+  <label>Outfit <select id="meFit"></select></label>
+  <label>Colour <input id="meCloth" type="color"></label>
+  <label>Hat <select id="meHat"></select></label>
+  <label>Hair <select id="meHair"></select></label>
+  <label>Hair colour <input id="meHairC" type="color"></label>
+  <label>Skin <input id="meSkin" type="color"></label>
+  <label>Eyes <input id="meEyes" type="color"></label>
+  <div><button id="meMix">Surprise me</button><button id="meDone">Done</button></div>
+</section>
+<script type="module" src="js/main.js"></script>
+<script>
+addEventListener('error',e=>{const b=document.getElementById('start');if(b&&b.disabled&&!window.game){b.textContent='Could not start the ocean';document.getElementById('how').textContent='This game needs WebGL and an internet connection for its 3D library. Try reloading, or another browser.'}},true);
+</script>
+</body>
+</html>

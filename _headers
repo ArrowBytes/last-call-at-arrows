@@ -1,0 +1,14 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://cdn.jsdelivr.net; frame-src https://open.spotify.com; base-uri 'none'; form-action 'none'; object-src 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/share.jpg
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
