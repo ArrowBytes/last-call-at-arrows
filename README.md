@@ -1,6 +1,8 @@
 # Last Call at Arrow's
 
-A small boat, a glowing ocean, and nowhere to be. It runs in your browser.
+**[Play it here: last-call-at-arrows.pages.dev](https://last-call-at-arrows.pages.dev)**
+
+A small boat, a glowing ocean, and nowhere to be. It runs in your browser, on a computer or a phone.
 
 ![The boat at night, among giant mushrooms, planets and jellyfish](share.jpg)
 
